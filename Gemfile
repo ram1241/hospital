@@ -28,7 +28,7 @@ gem "devise-jwt", "~> 0.12"
 gem "pundit", "~> 2.3"
 
 # Pagination
-gem "pagy", "~> 9.0"
+gem "pagy", "~> 43.4"
 
 # CORS for React Native API
 gem "rack-cors"
