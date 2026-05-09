@@ -1,0 +1,129 @@
+<% content_for :page_title, "Appointments Report" %>
+<% content_for :topbar_actions do %>
+  <%= link_to "← Back to Reports", reports_path, class: "btn btn-outline" %>
+<% end %>
+
+<div class="stats-grid" style="margin-bottom: 1rem;">
+  <div class="stat-card">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @by_status["pending"] %></div>
+      <div class="stat-label">Pending</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @by_status["confirmed"] %></div>
+      <div class="stat-label">Confirmed</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🏁</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @by_status["completed"] %></div>
+      <div class="stat-label">Completed</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">❌</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @by_status["cancelled"] %></div>
+      <div class="stat-label">Cancelled</div>
+    </div>
+  </div>
+</div>
+
+<% if @by_doctor.any? %>
+  <div class="card" style="margin-bottom: 1rem;">
+    <div class="section-header">
+      <h3>By Doctor</h3>
+    </div>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Doctor</th>
+          <th style="text-align:right;">Appointments</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @by_doctor.each do |name, count| %>
+          <tr>
+            <td><%= name %></td>
+            <td style="text-align:right;"><%= count %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
+
+<div class="card filter-bar">
+  <%= form_with url: appointments_reports_path, method: :get do |f| %>
+    <div class="filter-group">
+      <%= f.label :doctor_id, "Doctor" %>
+      <%= f.select :doctor_id, options_for_select([["All Doctors", ""]] + @doctors.map { |d| [d.full_name, d.id] }, params[:doctor_id]),
+            {}, class: "form-control" %>
+    </div>
+    <div class="filter-group">
+      <%= f.label :status, "Status" %>
+      <%= f.select :status,
+            options_for_select([["All Statuses", ""], ["Pending", "pending"], ["Confirmed", "confirmed"], ["Completed", "completed"], ["Cancelled", "cancelled"]], params[:status]),
+            {}, class: "form-control" %>
+    </div>
+    <div class="filter-group">
+      <%= f.label :date_from, "From" %>
+      <%= f.date_field :date_from, value: params[:date_from], class: "form-control" %>
+    </div>
+    <div class="filter-group">
+      <%= f.label :date_to, "To" %>
+      <%= f.date_field :date_to, value: params[:date_to], class: "form-control" %>
+    </div>
+    <div class="filter-group filter-actions">
+      <%= f.submit "Filter", class: "btn btn-secondary" %>
+      <%= link_to "Clear", appointments_reports_path, class: "btn btn-outline" %>
+    </div>
+  <% end %>
+</div>
+
+<div class="card">
+  <div class="section-header">
+    <h3>Appointments</h3>
+  </div>
+  <% if @appointments.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @appointments.each do |appointment| %>
+          <tr>
+            <td><%= appointment.id %></td>
+            <td><%= appointment.patient&.full_name %></td>
+            <td><%= appointment.doctor&.full_name %></td>
+            <td><%= appointment.appointment_date&.strftime("%d %b %Y") %></td>
+            <td><%= appointment.appointment_time&.strftime("%I:%M %p") %></td>
+            <td><%== status_badge(appointment.status) %></td>
+            <td class="actions">
+              <%= link_to "View", appointment_path(appointment), class: "btn btn-xs btn-outline" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+  <% else %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📅</div>
+      <p>No appointments found.</p>
+    </div>
+  <% end %>
+</div>

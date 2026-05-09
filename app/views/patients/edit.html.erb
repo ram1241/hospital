@@ -1,0 +1,9 @@
+<% content_for :page_title, "Edit Patient" %>
+<% content_for :topbar_actions do %>
+  <%= link_to "← Back", patient_path(@patient), class: "btn btn-outline" %>
+<% end %>
+
+<div class="card form-card">
+  <h2 class="form-card-title">Edit: <%= @patient.full_name %></h2>
+  <%= render "form", patient: @patient %>
+</div>

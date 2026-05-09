@@ -1,0 +1,48 @@
+<%= form_with model: attendance, class: "form" do |f| %>
+  <%= render "users/shared/error_messages", resource: attendance %>
+
+  <% if current_user.admin? && @doctors %>
+    <div class="form-group">
+      <%= f.label :doctor_id, "Doctor", class: "form-label" %>
+      <%= f.collection_select :doctor_id, @doctors, :id, :full_name,
+          { prompt: "Select Doctor" }, class: "form-control" %>
+    </div>
+  <% else %>
+    <%# Hidden field auto-set by controller for doctor role %>
+  <% end %>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :date, class: "form-label" %>
+      <%= f.date_field :date, class: "form-control", max: Date.current %>
+    </div>
+    <div class="form-group">
+      <%= f.label :status, class: "form-label" %>
+      <%= f.select :status,
+          options_for_select(Attendance.statuses.keys.map { |s| [s.humanize, s] }, attendance.status),
+          { prompt: "Select Status" }, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :check_in, "Check In Time", class: "form-label" %>
+      <%= f.time_field :check_in, class: "form-control" %>
+    </div>
+    <div class="form-group">
+      <%= f.label :check_out, "Check Out Time", class: "form-label" %>
+      <%= f.time_field :check_out, class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :notes, class: "form-label" %>
+    <%= f.text_area :notes, rows: 3, class: "form-control", placeholder: "Any notes (optional)" %>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit attendance.new_record? ? "Mark Attendance" : "Update Attendance",
+        class: "btn btn-primary" %>
+    <%= link_to "Cancel", attendances_path, class: "btn btn-outline" %>
+  </div>
+<% end %>

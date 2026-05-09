@@ -1,0 +1,86 @@
+<%= form_with model: patient, class: "form" do |f| %>
+  <% if patient.errors.any? %>
+    <div class="form-errors">
+      <h4><%= pluralize(patient.errors.count, "error") %> prevented this from being saved:</h4>
+      <ul>
+        <% patient.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if current_user.admin? || current_user.receptionist? %>
+    <div class="form-group">
+      <%= f.label :user_id, "Linked User Account", class: "form-label" %>
+      <%= f.select :user_id,
+          options_from_collection_for_select(
+            User.where(role: :patient).order(:email), :id, :email, patient.user_id
+          ),
+          { include_blank: "— Select user account —" },
+          class: "form-control" %>
+      <small class="form-hint">The user account this patient will log in with.</small>
+    </div>
+  <% end %>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :first_name, class: "form-label" %>
+      <%= f.text_field :first_name, class: "form-control", placeholder: "First name" %>
+    </div>
+    <div class="form-group">
+      <%= f.label :last_name, class: "form-label" %>
+      <%= f.text_field :last_name, class: "form-control", placeholder: "Last name" %>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :date_of_birth, class: "form-label" %>
+      <%= f.date_field :date_of_birth, class: "form-control" %>
+    </div>
+    <div class="form-group">
+      <%= f.label :gender, class: "form-label" %>
+      <%= f.select :gender,
+          [["Male", "Male"], ["Female", "Female"], ["Other", "Other"]],
+          { include_blank: "— Select gender —" },
+          class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :phone, class: "form-label" %>
+      <%= f.telephone_field :phone, class: "form-control", placeholder: "+91 XXXXX XXXXX" %>
+    </div>
+    <div class="form-group">
+      <%= f.label :blood_group, class: "form-label" %>
+      <%= f.select :blood_group,
+          [["A+", "A+"], ["A-", "A-"], ["B+", "B+"], ["B-", "B-"],
+           ["AB+", "AB+"], ["AB-", "AB-"], ["O+", "O+"], ["O-", "O-"]],
+          { include_blank: "— Select blood group —" },
+          class: "form-control" %>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :address, class: "form-label" %>
+    <%= f.text_area :address, class: "form-control", rows: 3, placeholder: "Full address" %>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :emergency_contact_name, "Emergency Contact Name", class: "form-label" %>
+      <%= f.text_field :emergency_contact_name, class: "form-control", placeholder: "Contact name" %>
+    </div>
+    <div class="form-group">
+      <%= f.label :emergency_contact_phone, "Emergency Contact Phone", class: "form-label" %>
+      <%= f.telephone_field :emergency_contact_phone, class: "form-control", placeholder: "+91 XXXXX XXXXX" %>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", patients_path, class: "btn btn-outline" %>
+  </div>
+<% end %>

@@ -1,0 +1,66 @@
+<%= form_with model: appointment, class: "form" do |f| %>
+  <% if appointment.errors.any? %>
+    <div class="form-errors">
+      <h4><%= pluralize(appointment.errors.count, "error") %> prevented this from being saved:</h4>
+      <ul>
+        <% appointment.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% unless current_user.patient? %>
+    <div class="form-group">
+      <%= f.label :patient_id, "Patient", class: "form-label" %>
+      <%= f.select :patient_id,
+          options_from_collection_for_select(@patients, :id, :full_name, appointment.patient_id),
+          { include_blank: "— Select patient —" },
+          class: "form-control" %>
+    </div>
+  <% end %>
+
+  <div class="form-group">
+    <%= f.label :doctor_id, "Doctor", class: "form-label" %>
+    <%= f.select :doctor_id,
+        options_from_collection_for_select(@doctors, :id, :display_name, appointment.doctor_id),
+        { include_blank: "— Select doctor —" },
+        class: "form-control" %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :appointment_date, "Date & Time", class: "form-label" %>
+    <%= f.datetime_local_field :appointment_date,
+        class: "form-control",
+        min: Time.current.strftime("%Y-%m-%dT%H:%M") %>
+  </div>
+
+  <% if current_user.admin? || current_user.receptionist? || current_user.doctor? %>
+    <div class="form-group">
+      <%= f.label :status, class: "form-label" %>
+      <%= f.select :status,
+          Appointment.statuses.keys.map { |s| [s.humanize, s] },
+          { selected: appointment.status || "pending" },
+          class: "form-control" %>
+    </div>
+  <% end %>
+
+  <div class="form-group">
+    <%= f.label :reason, "Reason for Visit", class: "form-label" %>
+    <%= f.text_area :reason, class: "form-control", rows: 3,
+        placeholder: "Briefly describe the reason for this appointment" %>
+  </div>
+
+  <% if current_user.admin? || current_user.receptionist? || current_user.doctor? %>
+    <div class="form-group">
+      <%= f.label :notes, "Doctor's Notes (optional)", class: "form-label" %>
+      <%= f.text_area :notes, class: "form-control", rows: 3,
+          placeholder: "Additional notes or instructions" %>
+    </div>
+  <% end %>
+
+  <div class="form-actions">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", appointments_path, class: "btn btn-outline" %>
+  </div>
+<% end %>

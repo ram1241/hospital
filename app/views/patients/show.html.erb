@@ -1,0 +1,75 @@
+<% content_for :page_title, @patient.full_name %>
+<% content_for :topbar_actions do %>
+  <% if policy(@patient).update? %>
+    <%= link_to "Edit", edit_patient_path(@patient), class: "btn btn-secondary" %>
+  <% end %>
+  <%= link_to "← Back", patients_path, class: "btn btn-outline" %>
+<% end %>
+
+<div class="show-layout">
+  <div class="card detail-card">
+    <div class="detail-header">
+      <div class="detail-avatar patient-avatar">👤</div>
+      <div>
+        <h2 class="detail-title"><%= @patient.full_name %></h2>
+        <p class="detail-subtitle"><%= @patient.gender %>, <%= @patient.age %> years old</p>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-item">
+        <span class="detail-label">Date of Birth</span>
+        <span class="detail-value"><%= @patient.date_of_birth&.strftime("%d %b %Y") %></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Blood Group</span>
+        <span class="detail-value"><%= @patient.blood_group.presence || "—" %></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Phone</span>
+        <span class="detail-value"><%= @patient.phone %></span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Address</span>
+        <span class="detail-value"><%= @patient.address.presence || "—" %></span>
+      </div>
+      <% if @patient.emergency_contact_name.present? %>
+        <div class="detail-item">
+          <span class="detail-label">Emergency Contact</span>
+          <span class="detail-value"><%= @patient.emergency_contact_name %> (<%= @patient.emergency_contact_phone %>)</span>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-header">
+      <h3>Appointment History</h3>
+      <% if policy(Appointment.new).create? %>
+        <%= link_to "Book Appointment", new_appointment_path(patient_id: @patient.id), class: "btn btn-sm btn-primary" %>
+      <% end %>
+    </div>
+    <% if @appointments.any? %>
+      <table class="table">
+        <thead>
+          <tr><th>Date & Time</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody>
+          <% @appointments.each do |appt| %>
+            <tr>
+              <td><%= appt.formatted_date %></td>
+              <td><%= appt.doctor.full_name %></td>
+              <td><%= truncate(appt.reason, length: 40) %></td>
+              <td><%= status_badge(appt.status) %></td>
+              <td><%= link_to "View", appointment_path(appt), class: "btn btn-xs btn-outline" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div class="empty-state">
+        <p>No appointments recorded.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

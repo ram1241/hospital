@@ -1,0 +1,161 @@
+<% content_for :page_title, "Attendance" %>
+<% content_for :topbar_actions do %>
+  <% unless Attendance.today.for_doctor(current_user.doctor&.id || 0).exists? || current_user.admin? %>
+    <%= link_to "✓ Mark Today", new_attendance_path, class: "btn btn-primary" %>
+  <% end %>
+  <% if current_user.admin? %>
+    <%= link_to "＋ Add Record", new_attendance_path, class: "btn btn-primary" %>
+  <% end %>
+<% end %>
+
+<%# Month navigation %>
+<div class="card mb-0 filter-bar">
+  <div class="filter-form">
+    <%= form_with url: attendances_path, method: :get, local: true, class: "filter-form" do |f| %>
+      <div class="filter-group">
+        <label class="filter-label">Month</label>
+        <%= f.select :month, options_for_select((1..12).map { |m| [Date::MONTHNAMES[m], m] }, @month),
+            {}, class: "form-control form-control-sm" %>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Year</label>
+        <%= f.select :year, options_for_select((2024..Date.current.year).to_a.reverse, @year),
+            {}, class: "form-control form-control-sm" %>
+      </div>
+      <% if current_user.admin? %>
+        <div class="filter-group">
+          <label class="filter-label">Doctor</label>
+          <%= f.select :doctor_id, options_from_collection_for_select(@doctors, :id, :full_name, params[:doctor_id]),
+              { include_blank: "All Doctors" }, class: "form-control form-control-sm" %>
+        </div>
+      <% end %>
+      <div class="filter-actions">
+        <%= f.submit "Filter", class: "btn btn-outline btn-sm" %>
+        <%= link_to "Reset", attendances_path, class: "btn btn-sm" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<%# Summary cards %>
+<div class="attendance-summary">
+  <div class="att-summary-card att-present">
+    <span class="att-sum-icon">✅</span>
+    <div>
+      <div class="att-sum-num"><%= @summary[:present] %></div>
+      <div class="att-sum-label">Present</div>
+    </div>
+  </div>
+  <div class="att-summary-card att-absent">
+    <span class="att-sum-icon">❌</span>
+    <div>
+      <div class="att-sum-num"><%= @summary[:absent] %></div>
+      <div class="att-sum-label">Absent</div>
+    </div>
+  </div>
+  <div class="att-summary-card att-leave">
+    <span class="att-sum-icon">🟡</span>
+    <div>
+      <div class="att-sum-num"><%= @summary[:leave] %></div>
+      <div class="att-sum-label">Leave</div>
+    </div>
+  </div>
+  <div class="att-summary-card att-half">
+    <span class="att-sum-icon">🔶</span>
+    <div>
+      <div class="att-sum-num"><%= @summary[:half_day] %></div>
+      <div class="att-sum-label">Half Day</div>
+    </div>
+  </div>
+</div>
+
+<%# Attendance table %>
+<div class="card">
+  <% if @attendances.any? %>
+    <%# Desktop table %>
+    <table class="table hide-mobile">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <% if current_user.admin? %><th>Doctor</th><% end %>
+          <th>Status</th>
+          <th>Check In</th>
+          <th>Check Out</th>
+          <th>Duration</th>
+          <th>Notes</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @attendances.each do |att| %>
+          <tr>
+            <td>
+              <strong><%= att.date.strftime("%d %b %Y") %></strong>
+              <br><small class="text-muted"><%= att.date.strftime("%A") %></small>
+            </td>
+            <% if current_user.admin? %>
+              <td><%= att.doctor.full_name %></td>
+            <% end %>
+            <td><%= attendance_status_badge(att.status) %></td>
+            <td><%= att.check_in&.strftime("%I:%M %p") || "—" %></td>
+            <td><%= att.check_out&.strftime("%I:%M %p") || "—" %></td>
+            <td><%= att.duration || "—" %></td>
+            <td><%= truncate(att.notes, length: 30) || "—" %></td>
+            <td class="actions">
+              <% if policy(att).update? %>
+                <%= link_to "Edit", edit_attendance_path(att), class: "btn btn-xs btn-secondary" %>
+              <% end %>
+              <% if policy(att).destroy? %>
+                <%= button_to "Delete", attendance_path(att), method: :delete,
+                    class: "btn btn-xs btn-danger",
+                    data: { turbo_confirm: "Delete this attendance record?" } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <%# Mobile cards %>
+    <div class="show-mobile att-card-list">
+      <% @attendances.each do |att| %>
+        <div class="att-mobile-card">
+          <div class="att-mobile-header">
+            <div>
+              <strong><%= att.date.strftime("%d %b %Y") %></strong>
+              <span class="text-muted"> · <%= att.date.strftime("%A") %></span>
+            </div>
+            <%= attendance_status_badge(att.status) %>
+          </div>
+          <% if current_user.admin? %>
+            <div class="att-mobile-row"><span>Doctor</span><span><%= att.doctor.full_name %></span></div>
+          <% end %>
+          <div class="att-mobile-row"><span>Check In</span><span><%= att.check_in&.strftime("%I:%M %p") || "—" %></span></div>
+          <div class="att-mobile-row"><span>Check Out</span><span><%= att.check_out&.strftime("%I:%M %p") || "—" %></span></div>
+          <div class="att-mobile-row"><span>Duration</span><span><%= att.duration || "—" %></span></div>
+          <% if att.notes.present? %>
+            <div class="att-mobile-notes"><%= att.notes %></div>
+          <% end %>
+          <div class="att-mobile-actions">
+            <% if policy(att).update? %>
+              <%= link_to "Edit", edit_attendance_path(att), class: "btn btn-sm btn-secondary" %>
+            <% end %>
+            <% if policy(att).destroy? %>
+              <%= button_to "Delete", attendance_path(att), method: :delete,
+                  class: "btn btn-sm btn-danger",
+                  data: { turbo_confirm: "Delete this record?" } %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+  <% else %>
+    <div class="empty-state">
+      <span class="empty-icon">📋</span>
+      <p>No attendance records for <%= Date::MONTHNAMES[@month] %> <%= @year %>.</p>
+      <%= link_to "Mark Today's Attendance", new_attendance_path, class: "btn btn-primary" %>
+    </div>
+  <% end %>
+</div>

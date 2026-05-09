@@ -1,0 +1,27 @@
+<%= form_with model: department, class: "form" do |f| %>
+  <% if department.errors.any? %>
+    <div class="form-errors">
+      <h4><%= pluralize(department.errors.count, "error") %> prevented this department from being saved:</h4>
+      <ul>
+        <% department.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-group">
+    <%= f.label :name, class: "form-label" %>
+    <%= f.text_field :name, class: "form-control", placeholder: "e.g. Cardiology" %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :description, class: "form-label" %>
+    <%= f.text_area :description, class: "form-control", rows: 4, placeholder: "Brief description of this department" %>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", departments_path, class: "btn btn-outline" %>
+  </div>
+<% end %>

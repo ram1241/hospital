@@ -1,0 +1,67 @@
+<% content_for :page_title, "Appointment Details" %>
+<% content_for :topbar_actions do %>
+  <% if policy(@appointment).update? %>
+    <%= link_to "Edit", edit_appointment_path(@appointment), class: "btn btn-secondary" %>
+  <% end %>
+  <% if policy(@appointment).destroy? && !@appointment.cancelled? %>
+    <%= button_to "Cancel Appointment", appointment_path(@appointment), method: :delete,
+        class: "btn btn-danger",
+        data: { turbo_confirm: "Cancel this appointment?" } %>
+  <% end %>
+  <%= link_to "← Back", appointments_path, class: "btn btn-outline" %>
+<% end %>
+
+<div class="show-layout show-layout-single">
+  <div class="card detail-card">
+    <div class="detail-header">
+      <div class="detail-avatar appt-avatar">📅</div>
+      <div>
+        <h2 class="detail-title"><%= @appointment.formatted_date %></h2>
+        <%= status_badge(@appointment.status) %>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-item">
+        <span class="detail-label">Patient</span>
+        <span class="detail-value">
+          <%= link_to @appointment.patient.full_name, patient_path(@appointment.patient) %>
+        </span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Doctor</span>
+        <span class="detail-value">
+          <%= link_to @appointment.doctor.full_name, doctor_path(@appointment.doctor) %><br>
+          <small class="text-muted"><%= @appointment.doctor.specialization %></small>
+        </span>
+      </div>
+      <div class="detail-item full-width">
+        <span class="detail-label">Reason for Visit</span>
+        <span class="detail-value"><%= @appointment.reason %></span>
+      </div>
+      <% if @appointment.notes.present? %>
+        <div class="detail-item full-width">
+          <span class="detail-label">Doctor's Notes</span>
+          <span class="detail-value"><%= @appointment.notes %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <%# Quick status update for doctors %>
+    <% if current_user.doctor? && current_user.doctor == @appointment.doctor %>
+      <div class="status-update-section">
+        <h4>Update Status</h4>
+        <div class="status-buttons">
+          <% Appointment.statuses.keys.each do |s| %>
+            <%= button_to s.humanize,
+                appointment_path(@appointment),
+                method: :patch,
+                params: { appointment: { status: s } },
+                class: "btn btn-sm #{ @appointment.status == s ? 'btn-primary' : 'btn-outline' }",
+                disabled: @appointment.status == s %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>

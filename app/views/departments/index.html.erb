@@ -1,0 +1,50 @@
+<% content_for :page_title, "Departments" %>
+<% content_for :topbar_actions do %>
+  <% if policy(Department).create? %>
+    <%= link_to "＋ New Department", new_department_path, class: "btn btn-primary" %>
+  <% end %>
+<% end %>
+
+<div class="card">
+  <% if @departments.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Doctors</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @departments.each do |department| %>
+          <tr>
+            <td><strong><%= link_to department.name, department_path(department) %></strong></td>
+            <td><%= truncate(department.description, length: 80) %></td>
+            <td><%= department.doctor_count %></td>
+            <td class="actions">
+              <%= link_to "View", department_path(department), class: "btn btn-xs btn-outline" %>
+              <% if policy(department).update? %>
+                <%= link_to "Edit", edit_department_path(department), class: "btn btn-xs btn-secondary" %>
+              <% end %>
+              <% if policy(department).destroy? %>
+                <%= button_to "Delete", department_path(department), method: :delete,
+                    class: "btn btn-xs btn-danger",
+                    data: { turbo_confirm: "Delete department #{department.name}? This cannot be undone." } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+  <% else %>
+    <div class="empty-state">
+      <span class="empty-icon">🏢</span>
+      <p>No departments found.</p>
+      <% if policy(Department).create? %>
+        <%= link_to "Create First Department", new_department_path, class: "btn btn-primary" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

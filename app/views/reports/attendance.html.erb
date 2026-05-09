@@ -1,0 +1,105 @@
+<% content_for :page_title, "Attendance Report" %>
+<% content_for :topbar_actions do %>
+  <%= link_to "← Back to Reports", reports_path, class: "btn btn-outline" %>
+<% end %>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @by_status["present"] || 0 %></div>
+      <div class="stat-label">Present</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">❌</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @by_status["absent"] || 0 %></div>
+      <div class="stat-label">Absent</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🏖️</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @by_status["leave"] || 0 %></div>
+      <div class="stat-label">On Leave</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🕐</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @by_status["half_day"] || 0 %></div>
+      <div class="stat-label">Half Day</div>
+    </div>
+  </div>
+</div>
+
+<div class="card filter-bar">
+  <%= form_with url: attendance_reports_path, method: :get do |f| %>
+    <div class="filter-group">
+      <%= f.label :doctor_id, "Doctor" %>
+      <%= f.select :doctor_id,
+            options_for_select([["All Doctors", ""]] + @doctors.map { |d| [d.full_name, d.id] }, params[:doctor_id]),
+            {}, class: "form-control" %>
+    </div>
+    <div class="filter-group">
+      <%= f.label :month, "Month" %>
+      <%= f.select :month,
+            options_for_select([["All Months", ""]] + (1..12).map { |m| [Date::MONTHNAMES[m], m] }, params[:month]),
+            {}, class: "form-control" %>
+    </div>
+    <div class="filter-group">
+      <%= f.label :year, "Year" %>
+      <%= f.select :year,
+            options_for_select([["All Years", ""]] + (Date.today.year - 2..Date.today.year).map { |y| [y, y] }.reverse, params[:year]),
+            {}, class: "form-control" %>
+    </div>
+    <div class="filter-group">
+      <%= f.label :status, "Status" %>
+      <%= f.select :status,
+            options_for_select([["All Statuses", ""], ["Present", "present"], ["Absent", "absent"], ["Leave", "leave"], ["Half Day", "half_day"]], params[:status]),
+            {}, class: "form-control" %>
+    </div>
+    <div class="filter-group filter-actions">
+      <%= f.submit "Filter", class: "btn btn-primary" %>
+      <%= link_to "Clear", attendance_reports_path, class: "btn btn-outline" %>
+    </div>
+  <% end %>
+</div>
+
+<div class="card">
+  <div class="section-header">
+    <h3>Attendance Records</h3>
+    <span class="text-muted"><%= @pagy.count rescue 0 %> records</span>
+  </div>
+  <% if @attendances.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Doctor</th>
+          <th>Department</th>
+          <th>Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @attendances.each_with_index do |attendance, i| %>
+          <tr>
+            <td><%= @pagy.offset + i + 1 rescue i + 1 %></td>
+            <td><%= attendance.doctor.full_name %></td>
+            <td><%= attendance.doctor.department&.name || "—" %></td>
+            <td><%= attendance.date.strftime("%d %b %Y") %></td>
+            <td><%== attendance_status_badge(attendance.status) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+  <% else %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📅</div>
+      <p>No attendance records found.</p>
+    </div>
+  <% end %>
+</div>

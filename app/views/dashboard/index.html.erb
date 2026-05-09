@@ -1,0 +1,181 @@
+<% content_for :page_title, "Dashboard" %>
+
+<div class="dashboard">
+
+  <%# Stats cards — shown to admin and receptionist %>
+  <% if current_user.admin? || current_user.receptionist? %>
+    <div class="stats-grid">
+      <div class="stat-card stat-blue">
+        <div class="stat-icon">👥</div>
+        <div class="stat-body">
+          <div class="stat-number"><%= @total_patients %></div>
+          <div class="stat-label">Total Patients</div>
+        </div>
+      </div>
+
+      <div class="stat-card stat-green">
+        <div class="stat-icon">👨‍⚕️</div>
+        <div class="stat-body">
+          <div class="stat-number"><%= @total_doctors %></div>
+          <div class="stat-label">Doctors</div>
+        </div>
+      </div>
+
+      <div class="stat-card stat-purple">
+        <div class="stat-icon">🏢</div>
+        <div class="stat-body">
+          <div class="stat-number"><%= @total_departments %></div>
+          <div class="stat-label">Departments</div>
+        </div>
+      </div>
+
+      <div class="stat-card stat-orange">
+        <div class="stat-icon">📅</div>
+        <div class="stat-body">
+          <div class="stat-number"><%= @total_appointments %></div>
+          <div class="stat-label">Appointments</div>
+        </div>
+      </div>
+    </div>
+
+    <%# Today's appointments %>
+    <div class="dashboard-section">
+      <div class="section-header">
+        <h2>Today's Appointments</h2>
+        <%= link_to "View All", appointments_path, class: "btn btn-sm btn-outline" %>
+      </div>
+      <% if @today_appointments.any? %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Reason</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @today_appointments.each do |appt| %>
+              <tr>
+                <td><%= appt.appointment_date.strftime("%I:%M %p") %></td>
+                <td><%= link_to appt.patient.full_name, patient_path(appt.patient) %></td>
+                <td><%= appt.doctor.full_name %></td>
+                <td><%= truncate(appt.reason, length: 40) %></td>
+                <td><%= status_badge(appt.status) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      <% else %>
+        <div class="empty-state">
+          <span class="empty-icon">📅</span>
+          <p>No appointments scheduled for today.</p>
+        </div>
+      <% end %>
+    </div>
+
+  <% elsif current_user.doctor? %>
+    <%# Doctor's dashboard %>
+    <% if @doctor %>
+      <div class="welcome-banner">
+        <h2>Welcome, <%= @doctor.full_name %></h2>
+        <p><%= @doctor.specialization %> — <%= @doctor.department&.name %></p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card stat-blue">
+          <div class="stat-icon">📅</div>
+          <div class="stat-body">
+            <div class="stat-number"><%= @my_today&.count || 0 %></div>
+            <div class="stat-label">Today's Appointments</div>
+          </div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="stat-icon">📋</div>
+          <div class="stat-body">
+            <div class="stat-number"><%= @my_appointments&.count || 0 %></div>
+            <div class="stat-label">Upcoming</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-section">
+        <div class="section-header">
+          <h2>My Upcoming Appointments</h2>
+          <%= link_to "View All", appointments_path, class: "btn btn-sm btn-outline" %>
+        </div>
+        <% if @my_appointments&.any? %>
+          <table class="table">
+            <thead>
+              <tr><th>Date & Time</th><th>Patient</th><th>Reason</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <% @my_appointments.each do |appt| %>
+                <tr>
+                  <td><%= appt.formatted_date %></td>
+                  <td><%= appt.patient.full_name %></td>
+                  <td><%= truncate(appt.reason, length: 40) %></td>
+                  <td><%= status_badge(appt.status) %></td>
+                  <td><%= link_to "View", appointment_path(appt), class: "btn btn-xs btn-outline" %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <div class="empty-state">
+            <p>No upcoming appointments.</p>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="alert-card">
+        <p>Your doctor profile has not been set up yet. Please contact an administrator.</p>
+      </div>
+    <% end %>
+
+  <% elsif current_user.patient? %>
+    <%# Patient's dashboard %>
+    <% if @patient %>
+      <div class="welcome-banner">
+        <h2>Welcome, <%= @patient.full_name %></h2>
+      </div>
+
+      <div class="dashboard-section">
+        <div class="section-header">
+          <h2>My Upcoming Appointments</h2>
+          <%= link_to "Book Appointment", new_appointment_path, class: "btn btn-primary btn-sm" %>
+        </div>
+        <% if @my_appointments&.any? %>
+          <table class="table">
+            <thead>
+              <tr><th>Date & Time</th><th>Doctor</th><th>Reason</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+              <% @my_appointments.each do |appt| %>
+                <tr>
+                  <td><%= appt.formatted_date %></td>
+                  <td><%= appt.doctor.full_name %></td>
+                  <td><%= truncate(appt.reason, length: 40) %></td>
+                  <td><%= status_badge(appt.status) %></td>
+                  <td><%= link_to "View", appointment_path(appt), class: "btn btn-xs btn-outline" %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <div class="empty-state">
+            <span class="empty-icon">📅</span>
+            <p>You have no upcoming appointments.</p>
+            <%= link_to "Book an Appointment", new_appointment_path, class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="alert-card">
+        <p>Your patient profile has not been set up yet. Please contact the receptionist.</p>
+      </div>
+    <% end %>
+  <% end %>
+
+</div>

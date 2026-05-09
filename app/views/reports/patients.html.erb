@@ -1,0 +1,124 @@
+<% content_for :page_title, "Patients Report" %>
+<% content_for :topbar_actions do %>
+  <%= link_to "← Back to Reports", reports_path, class: "btn btn-outline" %>
+<% end %>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">🧑‍🤝‍🧑</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @total_patients %></div>
+      <div class="stat-label">Total Patients</div>
+    </div>
+  </div>
+  <% @by_gender.each do |gender, count| %>
+    <div class="stat-card">
+      <div class="stat-icon"><%= gender.to_s == "male" ? "👨" : gender.to_s == "female" ? "👩" : "🧑" %></div>
+      <div class="stat-content">
+        <div class="stat-value"><%= count %></div>
+        <div class="stat-label"><%= gender.to_s.capitalize %></div>
+      </div>
+    </div>
+  <% end %>
+</div>
+
+<div class="row" style="display:flex; gap:1.5rem; margin-bottom:1.5rem;">
+  <div class="card" style="flex:1;">
+    <div class="section-header">
+      <h3>By Blood Group</h3>
+    </div>
+    <% if @by_blood_group.any? %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Blood Group</th>
+            <th style="text-align:right;">Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @by_blood_group.each do |blood_group, count| %>
+            <tr>
+              <td><strong><%= blood_group || "Unknown" %></strong></td>
+              <td style="text-align:right;"><%= count %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div class="empty-state">
+        <p>No blood group data.</p>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="card" style="flex:2;">
+    <div class="section-header">
+      <h3>New Patients by Month</h3>
+    </div>
+    <% if @new_by_month.any? %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th style="text-align:right;">New Patients</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @new_by_month.each do |month, count| %>
+            <tr>
+              <td><%= month %></td>
+              <td style="text-align:right;"><%= count %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <div class="empty-state">
+        <p>No monthly data available.</p>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-header">
+    <h3>Patient List</h3>
+    <span class="text-muted"><%= @pagy.count rescue 0 %> patients</span>
+  </div>
+  <% if @patients.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Gender</th>
+          <th>Blood Group</th>
+          <th>Phone</th>
+          <th>Registered</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @patients.each_with_index do |patient, i| %>
+          <tr>
+            <td><%= @pagy.offset + i + 1 rescue i + 1 %></td>
+            <td><%= patient.full_name %></td>
+            <td><%= patient.gender&.capitalize || "—" %></td>
+            <td><%= patient.blood_group || "—" %></td>
+            <td><%= patient.phone || "—" %></td>
+            <td><%= patient.created_at.strftime("%d %b %Y") %></td>
+            <td class="actions">
+              <%= link_to "View", patient_path(patient), class: "btn btn-xs btn-outline" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+  <% else %>
+    <div class="empty-state">
+      <div class="empty-state-icon">🏥</div>
+      <p>No patients found.</p>
+    </div>
+  <% end %>
+</div>

@@ -1,0 +1,28 @@
+<h2 class="auth-form-title">Sign In</h2>
+
+<%= form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "form" }) do |f| %>
+  <div class="form-group">
+    <%= f.label :email, class: "form-label" %>
+    <%= f.email_field :email, autofocus: true, autocomplete: "email",
+        class: "form-control", placeholder: "your@email.com" %>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :password, class: "form-label" %>
+    <%= f.password_field :password, autocomplete: "current-password",
+        class: "form-control", placeholder: "••••••••" %>
+  </div>
+
+  <div class="form-check">
+    <%= f.check_box :remember_me, class: "form-check-input" %>
+    <%= f.label :remember_me, class: "form-check-label" %>
+  </div>
+
+  <div class="form-actions-center">
+    <%= f.submit "Sign In", class: "btn btn-primary btn-full" %>
+  </div>
+<% end %>
+
+<div class="auth-links">
+  <%= render "users/shared/links" %>
+</div>

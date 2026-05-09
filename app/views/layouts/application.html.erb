@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>HospitalMS</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1a237e">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="<%= user_signed_in? ? 'layout-sidebar' : 'layout-auth' %>"
+        data-role="<%= current_user&.role %>">
+    <% if user_signed_in? %>
+
+      <%# ── Mobile overlay ── %>
+      <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+      <%# ── Sidebar ── %>
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-logo">🏥</span>
+          <span class="sidebar-title">HospitalMS</span>
+          <button class="sidebar-close" onclick="closeSidebar()" aria-label="Close menu">✕</button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <ul>
+            <% sidebar_nav_items(current_user).each do |item| %>
+              <li class="<%= 'active' if (item[:ctrl] && controller_name == item[:ctrl]) || (item[:ctrl].nil? && current_page?(item[:path])) %>">
+                <%= link_to item[:path], class: "nav-link" do %>
+                  <span class="nav-icon"><%= item[:icon] %></span>
+                  <span class="nav-text"><%= item[:label] %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="user-info">
+            <div class="user-avatar-circle">
+              <%= current_user.full_name.first.upcase %>
+            </div>
+            <div class="user-details">
+              <span class="user-name"><%= current_user.full_name %></span>
+              <span class="user-role"><%= current_user.display_role %></span>
+            </div>
+          </div>
+          <%= button_to "Sign Out", destroy_user_session_path, method: :delete, class: "btn-signout" %>
+        </div>
+      </aside>
+
+      <%# ── Main Content ── %>
+      <div class="main-wrapper" id="mainWrapper">
+        <header class="topbar">
+          <button class="sidebar-toggle" id="sidebarToggle" onclick="openSidebar()" aria-label="Open menu">
+            <span class="hamburger">☰</span>
+          </button>
+          <div class="topbar-brand">
+            <span class="topbar-logo">🏥</span>
+            <h1 class="page-title"><%= content_for?(:page_title) ? yield(:page_title) : controller_name.humanize %></h1>
+          </div>
+          <div class="topbar-actions">
+            <%= yield :topbar_actions %>
+          </div>
+        </header>
+
+        <main class="main-content">
+          <%= render "shared/flash" %>
+          <%= yield %>
+        </main>
+
+        <%# ── Bottom Nav (mobile, non-admin) ── %>
+        <% unless current_user.admin? %>
+          <nav class="bottom-nav">
+            <% sidebar_nav_items(current_user).first(5).each do |item| %>
+              <a href="<%= item[:path] %>"
+                 class="bottom-nav-item <%= 'active' if (item[:ctrl] && controller_name == item[:ctrl]) || (item[:ctrl].nil? && current_page?(item[:path])) %>">
+                <span class="bottom-nav-icon"><%= item[:icon] %></span>
+                <span class="bottom-nav-label"><%= item[:label] %></span>
+              </a>
+            <% end %>
+          </nav>
+        <% end %>
+      </div>
+
+    <% else %>
+      <%# ── Auth Layout ── %>
+      <div class="auth-wrapper">
+        <div class="auth-card">
+          <div class="auth-header">
+            <span class="auth-logo">🏥</span>
+            <h1 class="auth-title">HospitalMS</h1>
+            <p class="auth-subtitle">Hospital Management System</p>
+          </div>
+          <%= render "shared/flash" %>
+          <%= yield %>
+        </div>
+      </div>
+    <% end %>
+
+    <script>
+      function openSidebar() {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('sidebarOverlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').classList.remove('active');
+        document.body.style.overflow = '';
+      }
+      // Desktop collapse toggle
+      document.addEventListener('DOMContentLoaded', function() {
+        var toggle = document.getElementById('sidebarToggle');
+        if (window.innerWidth >= 1024 && toggle) {
+          toggle.onclick = function() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('mainWrapper').classList.toggle('sidebar-collapsed');
+          };
+        }
+      });
+      window.addEventListener('resize', function() {
+        var toggle = document.getElementById('sidebarToggle');
+        if (!toggle) return;
+        if (window.innerWidth >= 1024) {
+          toggle.onclick = function() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('mainWrapper').classList.toggle('sidebar-collapsed');
+          };
+          closeSidebar();
+        } else {
+          toggle.onclick = openSidebar;
+        }
+      });
+    </script>
+  </body>
+</html>

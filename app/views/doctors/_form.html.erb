@@ -1,0 +1,71 @@
+<%= form_with model: doctor, class: "form" do |f| %>
+  <% if doctor.errors.any? %>
+    <div class="form-errors">
+      <h4><%= pluralize(doctor.errors.count, "error") %> prevented this from being saved:</h4>
+      <ul>
+        <% doctor.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if current_user.admin? %>
+    <div class="form-group">
+      <%= f.label :user_id, "Linked User Account", class: "form-label" %>
+      <%= f.select :user_id,
+          options_from_collection_for_select(
+            User.where(role: :doctor).order(:email), :id, :email, doctor.user_id
+          ),
+          { include_blank: "— Select user account —" },
+          class: "form-control" %>
+      <small class="form-hint">The user account this doctor will log in with.</small>
+    </div>
+  <% end %>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :first_name, class: "form-label" %>
+      <%= f.text_field :first_name, class: "form-control", placeholder: "First name" %>
+    </div>
+    <div class="form-group">
+      <%= f.label :last_name, class: "form-label" %>
+      <%= f.text_field :last_name, class: "form-control", placeholder: "Last name" %>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :specialization, class: "form-label" %>
+      <%= f.text_field :specialization, class: "form-control", placeholder: "e.g. Cardiologist" %>
+    </div>
+    <div class="form-group">
+      <%= f.label :license_number, class: "form-label" %>
+      <%= f.text_field :license_number, class: "form-control", placeholder: "Medical license number" %>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <%= f.label :department_id, "Department", class: "form-label" %>
+      <%= f.select :department_id,
+          options_from_collection_for_select(Department.ordered, :id, :name, doctor.department_id),
+          { include_blank: "— No department —" },
+          class: "form-control" %>
+    </div>
+    <div class="form-group">
+      <%= f.label :phone, class: "form-label" %>
+      <%= f.telephone_field :phone, class: "form-control", placeholder: "+91 XXXXX XXXXX" %>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <%= f.label :bio, "Biography", class: "form-label" %>
+    <%= f.text_area :bio, class: "form-control", rows: 4, placeholder: "Brief professional biography" %>
+  </div>
+
+  <div class="form-actions">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", doctors_path, class: "btn btn-outline" %>
+  </div>
+<% end %>

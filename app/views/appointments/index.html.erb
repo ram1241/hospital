@@ -1,0 +1,83 @@
+<% content_for :page_title, "Appointments" %>
+<% content_for :topbar_actions do %>
+  <% if policy(Appointment).create? %>
+    <%= link_to "＋ Book Appointment", new_appointment_path, class: "btn btn-primary" %>
+  <% end %>
+<% end %>
+
+<%# Filters %>
+<div class="card filter-bar">
+  <%= form_with url: appointments_path, method: :get, class: "filter-form" do |f| %>
+    <div class="filter-group">
+      <%= f.label :status, "Status", class: "filter-label" %>
+      <%= f.select :status,
+          [["All", ""], ["Pending", "pending"], ["Confirmed", "confirmed"],
+           ["Completed", "completed"], ["Cancelled", "cancelled"]],
+          { selected: params[:status] },
+          class: "form-control form-control-sm" %>
+    </div>
+    <div class="filter-group">
+      <%= f.label :doctor_id, "Doctor", class: "filter-label" %>
+      <%= f.select :doctor_id,
+          options_from_collection_for_select(@doctors, :id, :full_name, params[:doctor_id]),
+          { include_blank: "All Doctors" },
+          class: "form-control form-control-sm" %>
+    </div>
+    <div class="filter-group">
+      <%= f.label :date, "Date", class: "filter-label" %>
+      <%= f.date_field :date, value: params[:date], class: "form-control form-control-sm" %>
+    </div>
+    <div class="filter-group filter-actions">
+      <%= f.submit "Filter", class: "btn btn-secondary btn-sm" %>
+      <%= link_to "Clear", appointments_path, class: "btn btn-outline btn-sm" %>
+    </div>
+  <% end %>
+</div>
+
+<div class="card">
+  <% if @appointments.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Date & Time</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @appointments.each do |appt| %>
+          <tr>
+            <td><%= appt.formatted_date %></td>
+            <td><%= link_to appt.patient.full_name, patient_path(appt.patient) %></td>
+            <td><%= appt.doctor.full_name %></td>
+            <td><%= truncate(appt.reason, length: 40) %></td>
+            <td><%= status_badge(appt.status) %></td>
+            <td class="actions">
+              <%= link_to "View", appointment_path(appt), class: "btn btn-xs btn-outline" %>
+              <% if policy(appt).update? %>
+                <%= link_to "Edit", edit_appointment_path(appt), class: "btn btn-xs btn-secondary" %>
+              <% end %>
+              <% if policy(appt).destroy? %>
+                <%= button_to "Cancel", appointment_path(appt), method: :delete,
+                    class: "btn btn-xs btn-danger",
+                    data: { turbo_confirm: "Cancel this appointment?" } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+  <% else %>
+    <div class="empty-state">
+      <span class="empty-icon">📅</span>
+      <p>No appointments found.</p>
+      <% if policy(Appointment.new).create? %>
+        <%= link_to "Book Appointment", new_appointment_path, class: "btn btn-primary" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

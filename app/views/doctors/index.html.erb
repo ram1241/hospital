@@ -1,0 +1,54 @@
+<% content_for :page_title, "Doctors" %>
+<% content_for :topbar_actions do %>
+  <% if policy(Doctor).create? %>
+    <%= link_to "＋ New Doctor", new_doctor_path, class: "btn btn-primary" %>
+  <% end %>
+<% end %>
+
+<div class="card">
+  <% if @doctors.any? %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Specialization</th>
+          <th>Department</th>
+          <th>License</th>
+          <th>Phone</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @doctors.each do |doctor| %>
+          <tr>
+            <td><strong><%= link_to doctor.full_name, doctor_path(doctor) %></strong></td>
+            <td><%= doctor.specialization %></td>
+            <td><%= doctor.department&.name || "—" %></td>
+            <td><%= doctor.license_number %></td>
+            <td><%= doctor.phone %></td>
+            <td class="actions">
+              <%= link_to "View", doctor_path(doctor), class: "btn btn-xs btn-outline" %>
+              <% if policy(doctor).update? %>
+                <%= link_to "Edit", edit_doctor_path(doctor), class: "btn btn-xs btn-secondary" %>
+              <% end %>
+              <% if policy(doctor).destroy? %>
+                <%= button_to "Remove", doctor_path(doctor), method: :delete,
+                    class: "btn btn-xs btn-danger",
+                    data: { turbo_confirm: "Remove #{doctor.full_name}?" } %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <%== pagy_nav(@pagy) if @pagy.pages > 1 %>
+  <% else %>
+    <div class="empty-state">
+      <span class="empty-icon">👨‍⚕️</span>
+      <p>No doctors registered yet.</p>
+      <% if policy(Doctor.new).create? %>
+        <%= link_to "Register Doctor", new_doctor_path, class: "btn btn-primary" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

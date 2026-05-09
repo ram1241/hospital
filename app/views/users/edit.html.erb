@@ -1,0 +1,12 @@
+<% content_for :page_title, "Edit User" %>
+
+<% content_for :topbar_actions do %>
+  <%= link_to "← Back to User", user_path(@user), class: "btn btn-outline" %>
+<% end %>
+
+<div class="card form-card">
+  <h2 class="form-card-title">Edit User</h2>
+  <p class="form-card-subtitle">Update email address or role for <strong><%= @user.full_name %></strong></p>
+
+  <%= render "form", user: @user %>
+</div>

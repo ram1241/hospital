@@ -1,0 +1,121 @@
+<% content_for :page_title, "User — #{@user.email}" %>
+
+<% content_for :topbar_actions do %>
+  <%= link_to "← Back to Users", users_path, class: "btn btn-outline" %>
+  <% if policy(@user).edit? %>
+    <%= link_to "Edit User", edit_user_path(@user), class: "btn btn-secondary" %>
+  <% end %>
+<% end %>
+
+<div class="show-layout">
+  <%# ── Detail card ─────────────────────────────── %>
+  <div class="card detail-card">
+    <div class="detail-header">
+      <div class="detail-avatar">
+        <% icon = case @user.role
+                  when "admin"        then "🔑"
+                  when "doctor"       then "👨‍⚕️"
+                  when "receptionist" then "🗂️"
+                  else                     "🧑‍🤝‍🧑"
+                  end %>
+        <%= icon %>
+      </div>
+      <div>
+        <h2 class="detail-title"><%= @user.full_name %></h2>
+        <p class="detail-subtitle"><%= @user.email %></p>
+        <div class="detail-meta">
+          <%= role_badge(@user.role) %>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-item">
+        <span class="detail-label">Email</span>
+        <span class="detail-value"><%= @user.email %></span>
+      </div>
+
+      <div class="detail-item">
+        <span class="detail-label">Role</span>
+        <span class="detail-value"><%= role_badge(@user.role) %></span>
+      </div>
+
+      <div class="detail-item">
+        <span class="detail-label">Member Since</span>
+        <span class="detail-value"><%= @user.created_at.strftime("%d %B %Y") %></span>
+      </div>
+
+      <div class="detail-item">
+        <span class="detail-label">Last Updated</span>
+        <span class="detail-value"><%= @user.updated_at.strftime("%d %B %Y") %></span>
+      </div>
+    </div>
+  </div>
+
+  <%# ── Associated profile card ─────────────────── %>
+  <% if @user.doctor? && @user.doctor.present? %>
+    <div class="card">
+      <div class="section-header">
+        <h3>Doctor Profile</h3>
+        <%= link_to "View Profile →", doctor_path(@user.doctor), class: "btn btn-xs btn-outline" %>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="detail-label">Full Name</span>
+          <span class="detail-value"><%= @user.doctor.full_name %></span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Specialization</span>
+          <span class="detail-value"><%= @user.doctor.specialization.presence || "—" %></span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Department</span>
+          <span class="detail-value"><%= @user.doctor.department&.name || "—" %></span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Phone</span>
+          <span class="detail-value"><%= @user.doctor.phone.presence || "—" %></span>
+        </div>
+      </div>
+    </div>
+
+  <% elsif @user.patient? && @user.patient.present? %>
+    <div class="card">
+      <div class="section-header">
+        <h3>Patient Profile</h3>
+        <%= link_to "View Profile →", patient_path(@user.patient), class: "btn btn-xs btn-outline" %>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="detail-label">Full Name</span>
+          <span class="detail-value"><%= @user.patient.full_name %></span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Gender</span>
+          <span class="detail-value"><%= @user.patient.gender&.humanize || "—" %></span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Date of Birth</span>
+          <span class="detail-value"><%= @user.patient.date_of_birth&.strftime("%d %B %Y") || "—" %></span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Phone</span>
+          <span class="detail-value"><%= @user.patient.phone.presence || "—" %></span>
+        </div>
+      </div>
+    </div>
+
+  <% else %>
+    <div class="card">
+      <div class="section-header">
+        <h3>Associated Profile</h3>
+      </div>
+      <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <p>No associated profile found for this user.</p>
+      </div>
+    </div>
+  <% end %>
+</div>

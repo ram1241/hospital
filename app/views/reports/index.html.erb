@@ -1,0 +1,91 @@
+<% content_for :page_title, "Reports" %>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">📅</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @total_appointments %></div>
+      <div class="stat-label">Total Appointments</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">👥</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @total_patients %></div>
+      <div class="stat-label">Total Patients</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">👨‍⚕️</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @total_doctors %></div>
+      <div class="stat-label">Total Doctors</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📅</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @appointments_this_month %></div>
+      <div class="stat-label">Appointments This Month</div>
+    </div>
+  </div>
+</div>
+
+<div class="stats-grid" style="margin-top: 1rem;">
+  <div class="stat-card">
+    <div class="stat-icon">⏳</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @appointments_by_status["pending"] %></div>
+      <div class="stat-label">Pending</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @appointments_by_status["confirmed"] %></div>
+      <div class="stat-label">Confirmed</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🏁</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @appointments_by_status["completed"] %></div>
+      <div class="stat-label">Completed</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">❌</div>
+    <div class="stat-content">
+      <div class="stat-value"><%= @appointments_by_status["cancelled"] %></div>
+      <div class="stat-label">Cancelled</div>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin: 1.5rem 0 1rem;">Detailed Reports</h3>
+<div class="stats-grid">
+  <div class="card" style="padding: 1.5rem; text-align: center;">
+    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📅</div>
+    <h4>Appointments Report</h4>
+    <p class="text-muted" style="margin: 0.5rem 0 1rem;">Breakdown by status, doctor, and date range.</p>
+    <%= link_to "View Report", appointments_reports_path, class: "btn btn-secondary" %>
+  </div>
+  <div class="card" style="padding: 1.5rem; text-align: center;">
+    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">👨‍⚕️</div>
+    <h4>Doctors Report</h4>
+    <p class="text-muted" style="margin: 0.5rem 0 1rem;">Performance metrics per doctor.</p>
+    <%= link_to "View Report", doctors_reports_path, class: "btn btn-secondary" %>
+  </div>
+  <div class="card" style="padding: 1.5rem; text-align: center;">
+    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📋</div>
+    <h4>Attendance Report</h4>
+    <p class="text-muted" style="margin: 0.5rem 0 1rem;">Doctor attendance by month and status.</p>
+    <%= link_to "View Report", attendance_reports_path, class: "btn btn-secondary" %>
+  </div>
+  <div class="card" style="padding: 1.5rem; text-align: center;">
+    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">👥</div>
+    <h4>Patients Report</h4>
+    <p class="text-muted" style="margin: 0.5rem 0 1rem;">Demographics, blood group, and growth.</p>
+    <%= link_to "View Report", patients_reports_path, class: "btn btn-secondary" %>
+  </div>
+</div>
